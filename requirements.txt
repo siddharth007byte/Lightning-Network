@@ -1,0 +1,71 @@
+# PyLightning Requirements
+
+# Core dependencies
+bitcoin==1.1.42
+ecdsa==0.18.0
+cryptography==41.0.7
+coincurve==18.0.0
+
+# Network and communication
+aiohttp==3.9.1
+websockets==12.0
+grpcio==1.60.0
+grpcio-tools==1.60.0
+
+# API frameworks
+fastapi==0.109.0
+uvicorn[standard]==0.27.0
+pydantic==2.5.3
+
+# Database
+sqlalchemy==2.0.25
+alembic==1.13.1
+psycopg2-binary==2.9.9
+aiosqlite==0.19.0
+
+# Bitcoin integration
+python-bitcoinrpc==1.0
+
+# Cryptography
+pycryptodome==3.19.1
+pysha3==1.0.2
+noise-protocol==0.3.1
+
+# Networking
+dnspython==2.4.2
+netaddr==0.10.1
+
+# Utilities
+python-dotenv==1.0.0
+click==8.1.7
+colorama==0.4.6
+tabulate==0.9.0
+qrcode[pil]==7.4.2
+python-dateutil==2.8.2
+
+# Serialization
+protobuf==4.25.2
+msgpack==1.0.7
+base58==2.1.1
+bech32==1.2.0
+
+# Monitoring and logging
+prometheus-client==0.19.0
+structlog==24.1.0
+python-json-logger==2.0.7
+
+# Testing
+pytest==7.4.3
+pytest-asyncio==0.23.3
+pytest-cov==4.1.0
+pytest-mock==3.12.0
+
+# Development tools
+black==24.1.1
+flake8==7.0.0
+mypy==1.8.0
+pylint==3.0.3
+
+# Documentation
+sphinx==7.2.6
+sphinx-rtd-theme==2.0.0

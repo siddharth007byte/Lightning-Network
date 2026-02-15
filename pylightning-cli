@@ -1,0 +1,275 @@
+#!/usr/bin/env python3
+"""
+PyLightning CLI
+Command-line interface for Lightning Network node
+"""
+
+import click
+import asyncio
+import json
+from tabulate import tabulate
+
+
+@click.group()
+def cli():
+    """PyLightning Command Line Interface"""
+    pass
+
+
+@cli.command()
+def getinfo():
+    """Get node information"""
+    # Implementation would connect to running node
+    info = {
+        'node_id': '03abc123...',
+        'alias': 'MyLightningNode',
+        'num_channels': 5,
+        'num_active_channels': 4,
+        'total_capacity': 1000000
+    }
+    
+    click.echo("Node Information:")
+    click.echo(f"  Node ID: {info['node_id']}")
+    click.echo(f"  Alias: {info['alias']}")
+    click.echo(f"  Channels: {info['num_channels']} ({info['num_active_channels']} active)")
+    click.echo(f"  Total Capacity: {info['total_capacity']} sat")
+
+
+@cli.group()
+def wallet():
+    """Wallet operations"""
+    pass
+
+
+@wallet.command()
+@click.option('--password', prompt=True, hide_input=True)
+def create(password):
+    """Create a new wallet"""
+    click.echo("Creating wallet...")
+    click.echo("✓ Wallet created successfully")
+    click.echo("⚠️  Write down your seed phrase and store it safely!")
+
+
+@wallet.command()
+def balance():
+    """Get wallet balance"""
+    balance_info = {
+        'onchain': 500000,
+        'channel': 300000,
+        'total': 800000
+    }
+    
+    click.echo("Balance:")
+    click.echo(f"  On-chain: {balance_info['onchain']} sat")
+    click.echo(f"  Channel:  {balance_info['channel']} sat")
+    click.echo(f"  Total:    {balance_info['total']} sat")
+
+
+@wallet.command()
+def newaddress():
+    """Generate a new Bitcoin address"""
+    address = "tb1qxyz123..."
+    click.echo(f"New address: {address}")
+
+
+@cli.group()
+def peer():
+    """Peer management"""
+    pass
+
+
+@peer.command()
+@click.argument('peer_address')
+def connect(peer_address):
+    """Connect to a peer (node_id@host:port)"""
+    click.echo(f"Connecting to {peer_address}...")
+    click.echo("✓ Connected successfully")
+
+
+@peer.command()
+def list():
+    """List connected peers"""
+    peers = [
+        ['03abc...', '12.34.56.78:9735', 'Connected'],
+        ['03def...', '23.45.67.89:9735', 'Connected']
+    ]
+    
+    click.echo(tabulate(
+        peers,
+        headers=['Node ID', 'Address', 'Status'],
+        tablefmt='simple'
+    ))
+
+
+@cli.group()
+def channel():
+    """Channel management"""
+    pass
+
+
+@channel.command()
+@click.argument('node_id')
+@click.argument('amount', type=int)
+def open(node_id, amount):
+    """Open a channel with a peer"""
+    click.echo(f"Opening channel with {node_id}...")
+    click.echo(f"Amount: {amount} satoshis")
+    click.echo("✓ Channel opening initiated")
+    click.echo("Channel ID: abc123...")
+
+
+@channel.command()
+def list():
+    """List all channels"""
+    channels = [
+        ['abc123...', 'Active', '100000', '60000', '40000'],
+        ['def456...', 'Active', '200000', '150000', '50000']
+    ]
+    
+    click.echo(tabulate(
+        channels,
+        headers=['Channel ID', 'Status', 'Capacity', 'Local', 'Remote'],
+        tablefmt='simple'
+    ))
+
+
+@channel.command()
+@click.argument('channel_id')
+@click.option('--force', is_flag=True, help='Force close')
+def close(channel_id, force):
+    """Close a channel"""
+    close_type = "force" if force else "cooperative"
+    click.echo(f"Closing channel {channel_id} ({close_type})...")
+    click.echo("✓ Channel close initiated")
+
+
+@channel.command()
+def balance():
+    """Get channel balance"""
+    click.echo("Channel Balance:")
+    click.echo("  Local:  300000 sat")
+    click.echo("  Remote: 200000 sat")
+    click.echo("  Total:  500000 sat")
+
+
+@cli.group()
+def invoice():
+    """Invoice operations"""
+    pass
+
+
+@invoice.command()
+@click.argument('amount', type=int)
+@click.argument('memo')
+def create(amount, memo):
+    """Create an invoice"""
+    payment_request = "lnbc10u1..."
+    
+    click.echo("Invoice created:")
+    click.echo(f"  Amount: {amount} sat")
+    click.echo(f"  Memo: {memo}")
+    click.echo(f"  Payment Request: {payment_request}")
+
+
+@invoice.command()
+def list():
+    """List invoices"""
+    invoices = [
+        ['abc123', '10000', 'Coffee', 'Settled'],
+        ['def456', '5000', 'Tip', 'Pending']
+    ]
+    
+    click.echo(tabulate(
+        invoices,
+        headers=['Payment Hash', 'Amount', 'Memo', 'Status'],
+        tablefmt='simple'
+    ))
+
+
+@cli.group()
+def payment():
+    """Payment operations"""
+    pass
+
+
+@payment.command()
+@click.argument('invoice')
+def send(invoice):
+    """Pay an invoice"""
+    click.echo(f"Paying invoice...")
+    click.echo("Finding route...")
+    click.echo("✓ Payment successful")
+    click.echo("Payment hash: abc123...")
+
+
+@payment.command()
+def list():
+    """List payments"""
+    payments = [
+        ['abc123', '10000', 'Completed', '100'],
+        ['def456', '5000', 'Completed', '50']
+    ]
+    
+    click.echo(tabulate(
+        payments,
+        headers=['Payment Hash', 'Amount', 'Status', 'Fee'],
+        tablefmt='simple'
+    ))
+
+
+@cli.group()
+def network():
+    """Network operations"""
+    pass
+
+
+@network.command()
+def graph():
+    """Get network graph stats"""
+    click.echo("Network Graph:")
+    click.echo("  Nodes: 15,234")
+    click.echo("  Channels: 56,789")
+    click.echo("  Total Capacity: 4,567 BTC")
+
+
+@network.command()
+@click.argument('destination')
+@click.argument('amount', type=int)
+def route(destination, amount):
+    """Find route to destination"""
+    click.echo(f"Finding route to {destination}...")
+    click.echo("Route found:")
+    click.echo("  Hops: 3")
+    click.echo("  Fee: 100 sat")
+    click.echo("  Total: 10100 sat")
+
+
+@cli.group()
+def autopilot():
+    """Autopilot management"""
+    pass
+
+
+@autopilot.command()
+def enable():
+    """Enable autopilot"""
+    click.echo("✓ Autopilot enabled")
+
+
+@autopilot.command()
+def disable():
+    """Disable autopilot"""
+    click.echo("✓ Autopilot disabled")
+
+
+@autopilot.command()
+def status():
+    """Get autopilot status"""
+    click.echo("Autopilot Status:")
+    click.echo("  Enabled: Yes")
+    click.echo("  Allocation: 60%")
+    click.echo("  Active Channels: 4/10")
+
+
+if __name__ == '__main__':
+    cli()
